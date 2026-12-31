@@ -1,40 +1,51 @@
-# WoW Classic Era Addons Homebrew Tap
+# WoW Addons Homebrew Tap
 
-This is a [third-party Homebrew tap](https://docs.brew.sh/Taps) that allows users to install classic-era WoW addons via [`brew`](https://brew.sh) on macOS.
+Install and update World of Warcraft addons on macOS with [Homebrew](https://brew.sh).
 
 ## Usage
 
-Add the tap.
+```bash
+brew tap dbk91/wow-addons
+brew trust dbk91/wow-addons
+brew install --cask questie-forever
+```
+
+`brew upgrade` updates installed addons. Restart the game afterwards if it was running.
+
+Homebrew requires [trust](https://docs.brew.sh/Tap-Trust) for third-party taps. To trust one addon instead of the whole tap, skip the first two commands and install it by its full name:
 
 ```bash
-brew tap dbk91/wow-classic-era-addons
+brew install --cask dbk91/wow-addons/questie-forever
 ```
 
-Install addons with the fully-qualified name.
+If Homebrew says an addon folder already exists, it was installed another way. Add `--force` to replace it. Your addon settings live in the `WTF` folder and are not touched.
 
-```bash
-brew install --cask dbk91/tap/wow-classic-era-addons/<addon-name>
-```
+## Addons
 
-## Available Addons
+| Addon | WoW Forever | WoW Classic Era |
+| --- | --- | --- |
+| [DialogKey (Numy Edition)](https://github.com/NumyAddon/DialogKey_Numy) | `dialogkey-forever` | |
+| [Dialogue UI](https://github.com/Peterodox/YUI-Dialogue) | `dialogueui-forever` | |
+| [Immersion](https://github.com/seblindfors/Immersion) | `immersion-forever` | |
+| [Polestar Guides](https://github.com/Polestar-Guides/polestar) | `polestar-forever` | |
+| [Questie](https://github.com/Questie/Questie) | `questie-forever` | `questie-classic-era` |
+| [RestedXP Guides](https://github.com/RestedXP/RXPGuides) | `restedxp-forever` | `restedxp-classic-era` |
 
-```
-brew install dbk91/tap/wow-classic-era-addons/questie
-```
+Dialogue UI and Immersion both replace the quest window, so pick one.
+
+Addons published only on CurseForge can't be included, because CurseForge requires an API key for downloads.
 
 ## Development
 
-This repository uses the GitHub JavaScript SDK to automatically check for addon updates. The update script is located at `scripts/check-for-addon-updates.ts` and runs with Bun.
-
-### Running the Update Script Locally
+Requires [Bun](https://bun.sh).
 
 ```bash
-# Install dependencies
-cd scripts
 bun install
-
-# Run the update script
-bun run check-for-addon-updates.ts
+bun run check           # Type check and test
+bun run update          # Update casks to the latest releases
+bun run update --force  # Regenerate every cask
 ```
 
-For higher GitHub API rate limits, you can optionally set a `GITHUB_TOKEN` environment variable with a personal access token.
+To add an addon, add an entry to `addons.ts`, run `bun run update` and list it above. It needs a GitHub release with a zip named `<folder>-*.zip`. The updater checks the zip's checksum, and that its `.toc` files support each game version you list.
+
+Casks are generated, so don't edit them by hand. A GitHub Action updates them daily.
