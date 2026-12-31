@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Install and uninstall every cask
+        run: |
+          brew tap-new --no-git local/wow-addons
+          tap="$(brew --repository local/wow-addons)"
+          rm -rf "$tap/Casks" && cp -R Casks "$tap/Casks"
+          brew trust local/wow-addons
+          brew style local/wow-addons
+          for file in Casks/*.rb; do
+            cask="local/wow-addons/$(basename "$file" .rb)"
+            brew install --cask "$cask"
+            brew uninstall --cask "$cask"
+          done
