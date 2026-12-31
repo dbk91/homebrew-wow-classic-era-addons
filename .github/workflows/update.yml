@@ -1,9 +1,11 @@
-name: Update WoW Classic Addons
+name: Update casks
 
 on:
   schedule:
     - cron: "0 12 * * *" # Daily at noon UTC
   workflow_dispatch:
+
+concurrency: update
 
 jobs:
   update:
@@ -11,26 +13,28 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-
     steps:
-      - name: Checkout tap
-        uses: actions/checkout@v3
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
-
-      - name: Run update script
-        id: update
-        working-directory: scripts
-        run: bun run check-for-addon-updates.ts
-
-      - name: Create Pull Request
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run update
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UPDATES: ${{ steps.update.outputs.updates }}
-          HAS_UPDATES: ${{ steps.update.outputs.has_updates == 'true' }}
-        if: env.HAS_UPDATES
-        working-directory: scripts
-        run: bun run create-pr.ts
+          GITHUB_TOKEN: ${{ github.token }}
+      # Runs even if one addon failed, so the others still ship.
+      - name: Merge updated casks
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add Casks
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c automation/update
+          git commit -m "chore(casks): update to latest releases" \
+            -m "Upstream published new versions. Keeping casks current lets brew upgrade deliver them."
+          git push --force origin automation/update
+          # Reuses the open PR if an earlier run could not merge it.
+          gh pr create --fill --base main || gh pr view automation/update
+          gh pr merge automation/update --squash --delete-branch
