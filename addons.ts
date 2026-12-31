@@ -22,12 +22,44 @@ export type Addon = {
 
 export const ADDONS: Addon[] = [
   {
+    token: "dialogkey",
+    name: "DialogKey (Numy Edition)",
+    desc: "Keybinds for quest, gossip and popup dialogs",
+    repo: "NumyAddon/DialogKey_Numy",
+    folder: "DialogKey_Numy",
+    flavors: ["forever"],
+  },
+  {
+    token: "dialogueui",
+    name: "Dialogue UI",
+    desc: "Immersive quest and gossip windows",
+    repo: "Peterodox/YUI-Dialogue",
+    folder: "DialogueUI",
+    flavors: ["forever"],
+  },
+  {
+    token: "immersion",
+    name: "Immersion",
+    desc: "Cinematic quest and gossip frames",
+    repo: "seblindfors/Immersion",
+    folder: "Immersion",
+    flavors: ["forever"],
+  },
+  {
+    token: "polestar",
+    name: "Polestar Guides",
+    desc: "Levelling guides with waypoints and travel planner",
+    repo: "Polestar-Guides/polestar",
+    folder: "Polestar",
+    flavors: ["forever"],
+  },
+  {
     token: "questie",
     name: "Questie",
     desc: "Quest helper with map and tooltip markers",
     repo: "Questie/Questie",
     folder: "Questie",
-    flavors: ["classic-era"],
+    flavors: ["forever", "classic-era"],
   },
   {
     token: "restedxp",
@@ -35,6 +67,6 @@ export const ADDONS: Addon[] = [
     desc: "Step-by-step levelling guides",
     repo: "RestedXP/RXPGuides",
     folder: "RXPGuides",
-    flavors: ["classic-era"],
+    flavors: ["forever", "classic-era"],
   },
 ];
